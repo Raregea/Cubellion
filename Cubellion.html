@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cubellion</title>
+<style>
+:root {
+  --bg-top: #09182b;
+  --bg-mid: #0c223d;
+  --bg-bot: #050d18;
+  --card: rgba(14, 33, 58, 0.92);
+  --card-2: rgba(20, 47, 82, 0.85);
+  --text: #f1f7ff;
+  --muted: #93b2d4;
+  --accent: #38bdf8;
+  --good: #34d399;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --border: rgba(255, 255, 255, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: radial-gradient(circle at 50% 20%, var(--bg-mid) 0%, var(--bg-top) 52%, var(--bg-bot) 100%);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px;
+}
+
+.topbar {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand {
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.pill {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.pill strong {
+  color: var(--accent);
+}
+
+.center-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 0;
+}
+
+.typing-panel {
+  width: 100%;
+  max-width: 580px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+
+.q-meta {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.chances-dots {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.dot.used {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.question-text {
+  margin: 0 0 22px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #071220;
+  color: var(--text);
+  font-size: 1.05rem;
+  text-align: center;
+}
+
+input[type="text"]:focus {
+  outline: 2px solid var(--accent);
+  border-color: transparent;
+}
+
+.retry-notice {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(248, 113, 113, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  color: #fecaca;
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: none;
+}
+
+.inline-timer {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 2px 0;
+}
+
+.inline-timer.urgent {
+  color: var(--bad);
+}
+
+button {
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--accent);
+  color: #041322;
+  font-weight: 700;
+  font-size: 0.98rem;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: var(--card-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  width: 100%;
+}
+
+.resolved-stack {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+}
+
+.rarity-line {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--good);
+}
+
+.rarity-line.none {
+  color: var(--warn);
+}
+
+.points-reduced-line {
+  font-size: 0.96rem;
+  color: var(--text);
+}
+
+.summary-panel {
+  width: 100%;
+  max-width: 720px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  display: none;
+}
+
+.summary-list {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 22px;
+}
+
+.summary-item {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.92rem;
+}
+
+.summary-meta {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 3px;
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Cubellion</div>
+  <div class="hud">
+    <div class="pill">Points: <strong id="pointsDisplay">60</strong></div>
+    <div class="pill">Question: <strong id="qNumberDisplay">1 / 7</strong></div>
+  </div>
+</header>
+
+<main class="center-stage">
+  <section class="typing-panel" id="typingPanel" aria-label="Question and typing panel">
+    <div class="q-meta">
+      <span>Chances left: <strong id="chancesText">3 / 3</strong></span>
+      <span class="chances-dots" id="chancesDots">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </span>
+    </div>
+
+    <h1 class="question-text" id="questionText">1. Name a cuber top 10 3x3 single (First name only).</h1>
+
+    <form id="answerForm" class="input-group">
+      <input
+        type="text"
+        id="answerInput"
+        placeholder="Type your answer..."
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+
+      <div class="retry-notice" id="retryNotice" role="status" aria-live="polite"></div>
+
+      <div class="inline-timer" id="inlineTimer">Time left: <span id="timerDisplay">15s</span></div>
+
+      <button type="submit" id="submitBtn">Submit Answer</button>
+
+      <div class="resolved-stack" id="resolvedStack">
+        <div class="rarity-line" id="rarityLine"></div>
+        <div class="points-reduced-line" id="pointsReducedLine"></div>
+        <button type="button" class="secondary" id="nextQuestionBtn">Next Question</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="summary-panel" id="summaryPanel" aria-label="Round summary">
+    <h2 style="margin:0 0 8px;">Cubellion — Round Complete</h2>
+    <p id="finalSummaryLine" style="margin:0; color:var(--muted);"></p>
+    <div class="summary-list" id="summaryList"></div>
+    <button type="button" id="restartBtn">Play Again</button>
+  </section>
+</main>
+
+<script>
+const START_POINTS = 60;
+const MIN_POINTS = 4;
+const MAX_CHANCES = 3;
+const SECONDS_PER_QUESTION = 15;
+const INVALID_BONUS_SECONDS = 3;
+
+const RARITIES = {
+  1: { rarity: "Beginner", points: 1.5 },
+  2: { rarity: "Knows something", points: 3 },
+  3: { rarity: "Been here for a while", points: 4.5 },
+  4: { rarity: "Master", points: 6 },
+  5: { rarity: "1 in 43,252,003,274,489,856,000", points: 8 }
+};
+
+function normalizeText(str) {
+  return String(str || "")
+    .toLowerCase()
+    .replace(/[-_]+/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function firstWord(str) {
+  const norm = normalizeText(str);
+  if (!norm) return "";
+  return norm.split(" ")[0];
+}
+
+function makeEntry(key, label, tier, aliases = []) {
+  const r = RARITIES[tier] || RARITIES[1];
+  return {
+    key,
+    label,
+    tier,
+    rarity: r.rarity,
+    points: r.points,
+    aliases
+  };
+}
+
+function buildLookup(entries) {
+  const map = {};
+  for (const entry of entries) {
+    const k = normalizeText(entry.key);
+    const l = normalizeText(entry.label);
+    if (k) map[k] = entry;
+    if (l) map[l] = entry;
+    for (const alias of entry.aliases) {
+      const a = normalizeText(alias);
+      if (a) map[a] = entry;
+    }
+  }
+  return map;
+}
+
+const QUESTIONS = [
+  {
+    id: 1,
+    question: "1. Name a cuber top 10 3x3 single (First name only).",
+    matchMode: "firstWord",
+    entries: [
+      makeEntry("xuanyi", "Xuanyi", 1, ["xuanyi geng", "geng", "xuanyigeng"]),
+      makeEntry("yang pin", "Yang Pin", 2, ["yang", "yang pin xiu", "yangpin", "yangpin xiu", "yang pinxiu"]),
+      makeEntry("teodor", "Teodor", 1, ["teodor zajder", "zajder", "teodorzajder"]),
+      makeEntry("yiheng", "Yiheng", 1, ["yiheng wang", "wang", "yihengwang"]),
+      makeEntry("max", "Max", 2, ["max park", "park", "maxpark"]),
+      makeEntry("yize", "Yize", 5, ["yize dong", "dong", "yizedong"]),
+      makeEntry("yufang", "Yufang", 3, ["yufang du", "du", "yufangdu"]),
+      makeEntry("ruihang", "Ruihang", 3, ["ruihang xu", "xu", "ruihangxu"]),
+      makeEntry("qixian", "Qixian", 3, ["qixian cao", "cao", "qixiancao"]),
+      makeEntry("zhen", "Zhen", 4, ["zhen chen", "chen", "zhenchen"]),
+      makeEntry("zhaokun", "Zhaokun", 4, ["zhaokun li", "li", "zhaokunli"])
+    ]
+  },
+  {
+    id: 2,
+    question: "2. Name a Moyu 3x3 series (no sub-brands)",
+    matchMode: "exact",
+    entries: [
+      makeEntry("weilong", "WeiLong", 1, ["wei long", "moyu weilong", "weilong v1", "weilong v2", "weilong v3", "weilong v9", "weilong v10", "weilong v11", "weilong wr", "weilong wrm", "wrm", "wrm 2020", "wrm 2021", "wrm v9", "wrm v10", "gts", "gts2", "gts3", "super weilong", "super weilong v2"]),
+      makeEntry("aolong", "AoLong", 1, ["ao long", "moyu aolong", "aolong v1", "aolong v2", "aolong gt", "aolong v5", "aolong v6", "super aolong"]),
+      makeEntry("rs3", "RS3", 1, ["rs 3", "rs3m", "rs3 m", "rs 3 m", "rs3 m 2020", "rs3 m 2021", "rs3m 2020", "rs3m 2021", "super rs3m", "super rs3 m", "super rs3m v2", "rs3 m v5", "rs3m v5", "moyu rs3"]),
+      makeEntry("huanying", "HuanYing", 3, ["huan ying", "moyu huanying", "huanying 3x3"]),
+      makeEntry("liying", "LiYing", 5, ["li ying", "moyu liying", "liying 3x3"]),
+      makeEntry("dianma", "DianMa", 2, ["dian ma", "moyu dianma", "dianma 3x3"]),
+      makeEntry("hualong", "HuaLong", 3, ["hua long", "moyu hualong", "hualong 3x3"]),
+      makeEntry("tanglong", "TangLong", 4, ["tang long", "moyu tanglong", "tanglong 3x3"])
+    ]
+  },
+  {
+    id: 3,
+    question: "3. Name an official WCA event (no FTO)",
+    matchMode: "exact",
+    entries: [
+      makeEntry("3x3", "3x3", 1, ["3x3 cube", "3 by 3", "3 by 3 cube"]),
+      makeEntry("2x2", "2x2", 1, ["2x2 cube", "2 by 2", "2 by 2 cube"]),
+      makeEntry("4x4", "4x4", 1, ["4x4 cube", "4 by 4", "4 by 4 cube"]),
+      makeEntry("5x5", "5x5", 1, ["5x5 cube", "5 by 5", "5 by 5 cube"]),
+      makeEntry("6x6", "6x6", 2, ["6x6 cube", "6 by 6", "6 by 6 cube"]),
+      makeEntry("7x7", "7x7", 2, ["7x7 cube", "7 by 7", "7 by 7 cube"]),
+      makeEntry("3bld", "3BLD", 2, ["3x3 blindfolded", "3x3 bld", "3 blindfolded", "3 blind", "blindfolded", "3x3 blind"]),
+      makeEntry("fmc", "FMC", 3, ["3x3 fewest moves", "fewest moves", "fewest moves challenge", "3x3 fewest moves challenge"]),
+      makeEntry("oh", "OH", 2, ["3x3 one handed", "one handed", "one-handed", "3x3 one-handed", "3x3 oh", "one hand"]),
+      makeEntry("clock", "Clock", 2, ["wca clock", "rubik s clock", "rubiks clock", "rubik's clock"]),
+      makeEntry("megaminx", "Megaminx", 3, ["mega minx", "mega", "megaminx cube"]),
+      makeEntry("pyraminx", "Pyraminx", 1, ["pyra", "pyramid", "pyraminx cube"]),
+      makeEntry("skewb", "Skewb", 3, ["skewb cube", "skewbs"]),
+      makeEntry("sq1", "SQ1", 5, ["square 1", "square-1", "sq 1", "sq-1", "squan", "square one"]),
+      makeEntry("4bld", "4BLD", 2, ["4x4 blindfolded", "4x4 bld", "4 blindfolded", "4 blind", "4x4 blind"]),
+      makeEntry("5bld", "5BLD", 2, ["5x5 blindfolded", "5x5 bld", "5 blindfolded", "5 blind", "5x5 blind"]),
+      makeEntry("mbld", "MBLD", 4, ["3x3 multi blind", "3x3 multi-blind", "multi blind", "multi-blind", "multiblind", "3x3 multi blindfolded", "multi blindfolded"])
+    ]
+  },
+  {
+    id: 4,
+    question: "4. A 3x3 released this year(2026)",
+    matchMode: "exact",
+    entries: [
+      makeEntry("moyu weilong ferrocore v2", "MoYu WeiLong Ferrocore V2", 3, ["weilong ferrocore v2", "ferrocore v2", "moyu ferrocore v2", "ferrocore", "weilong ferrocore", "moyu weilong ferrocore"]),
+      makeEntry("gan 17 magdrive", "GAN 17 MagDrive", 1, ["gan 17", "17 magdrive", "gan17 magdrive", "gan17", "gan 17 mag drive", "gan17 mag drive"]),
+      makeEntry("x man tornado v5", "X-Man Tornado V5", 2, ["tornado v5", "xman tornado v5", "tv5", "tornado 5", "x man tornado 5", "xman tornado 5"]),
+      makeEntry("qiyi mfg g3", "QiYi MFG G3", 5, ["mfg g3", "qiyi g3", "g3", "mfg", "qiyi mfg", "mofangge g3"]),
+      makeEntry("moyu huameng tg v2", "MoYu HuaMeng TG V2", 4, ["huameng tg v2", "tg v2", "moyu tg v2", "huameng", "hua meng tg v2", "moyu huameng"]),
+      makeEntry("gan swift 3x3 super maglev", "GAN Swift 3x3 Super MagLev", 3, ["gan swift", "swift 3x3", "gan swift super maglev", "swift super maglev", "swift", "gan swift maglev", "swift maglev"]),
+      makeEntry("gan 16 max", "GAN 16 MAX", 3, ["16 max", "gan16 max", "gan 16", "gan16", "gan 16 max 3x3"])
+    ]
+  },
+  {
+    id: 5,
+    question: "5. Name a method to solve 3x3",
+    matchMode: "exact",
+    entries: [
+      makeEntry("cfop", "CFOP", 1, ["fridrich", "cfop method", "fridrich method", "c f o p"]),
+      makeEntry("roux", "Roux", 2, ["roux method", "gilles roux"]),
+      makeEntry("zz", "ZZ", 1, ["zborowski bruchem", "zborowski-bruchem", "zz method", "z z"]),
+      makeEntry("petrus", "Petrus", 5, ["petrus method", "lars petrus"]),
+      makeEntry("lbl", "Beginner / LBL", 2, ["beginner", "beginner method", "layer by layer", "layer-by-layer", "l b l", "beginner lbl"]),
+      makeEntry("corners first", "Corners First", 5, ["corners-first", "waterman", "waterman method", "corner first", "corners"]),
+      makeEntry("mehta", "Mehta", 4, ["mehta method", "yash mehta"])
+    ]
+  },
+  {
+    id: 6,
+    question: "6. Name a method to solve 2x2",
+    matchMode: "exact",
+    entries: [
+      makeEntry("ortega", "Ortega", 2, ["varasano", "ortega method", "varasano method", "ortega 2x2"]),
+      makeEntry("cll", "CLL", 1, ["corners of last layer", "corners of the last layer", "cll method", "c l l"]),
+      makeEntry("eg-1", "EG-1", 5, ["eg1", "eg 1", "eg 1 method", "eg1 method"]),
+      makeEntry("eg-2", "EG-2", 3, ["eg2", "eg 2", "eg 2 method", "eg2 method"]),
+      makeEntry("lbl 2x2", "Beginner / LBL 2x2", 4, ["lbl", "beginner", "beginner 2x2", "2x2 beginner", "layer by layer", "layer-by-layer", "l b l"]),
+      makeEntry("guimond", "Guimond", 4, ["guimond method", "guimond 2x2"]),
+      makeEntry("tcll", "TCLL", 3, ["twisty cll", "twisty corners of last layer", "t cll", "tcll method"]),
+      makeEntry("soap", "Soap", 3, ["soap method", "soap 2x2"])
+    ]
+  },
+  {
+    id: 7,
+    question: "7. Name a speedcubing hardware brand",
+    matchMode: "exact",
+    entries: [
+      makeEntry("moyu", "MoYu", 1, ["mo yu", "moyu cube", "moyu cubes", "mfjs", "mofangjiaoshi", "mofang jiaoshi", "mo fang jiao shi"]),
+      makeEntry("gan", "GAN", 1, ["gans", "gan cube", "gancube", "gan cubes", "gans cube", "gan356"]),
+      makeEntry("qiyi", "QiYi", 2, ["qi yi", "qiyi cube", "qiyi mofangge", "mofangge", "mo fang ge", "mofangge cube", "valk"]),
+      makeEntry("yj", "YJ", 3, ["yongjun", "yong jun", "yj cube", "yongjun cube", "mgc", "yj mgc"]),
+      makeEntry("dayan", "DaYan", 2, ["da yan", "dayan cube", "guhong", "zhanchi", "tengyun", "dayan guhong", "dayan zhanchi", "dayan tengyun"]),
+      makeEntry("cyclone boys", "Cyclone Boys", 4, ["cycloneboys", "cyclone boy", "cyclone boys cube", "cyclone"]),
+      makeEntry("x-man", "X-Man", 3, ["x man", "xman", "x-man design", "xman design", "x man design", "tornado"]),
+      makeEntry("yin cube", "Yin Cube", 3, ["yincube", "yin", "yin cubes", "yin cube brand"]),
+      makeEntry("yuxin", "Yuxin", 5, ["yu xin", "yuxin cube", "yuxin cubes", "little magic", "yuxin little magic", "huanglong", "yuxin huanglong", "kylin", "yuxin kylin"])
+    ]
+  }
+].map((q) => ({
+  ...q,
+  lookup: buildLookup(q.entries)
+}));
+
+let currentQuestionIndex = 0;
+let points = START_POINTS;
+let chancesLeft = MAX_CHANCES;
+let timeLeft = SECONDS_PER_QUESTION;
+let timerId = null;
+let questionResolved = false;
+let results = [];
+
+const pointsDisplay = document.getElementById("pointsDisplay");
+const qNumberDisplay = document.getElementById("qNumberDisplay");
+const chancesText = document.getElementById("chancesText");
+const chancesDots = document.getElementById("chancesDots");
+const questionText = document.getElementById("questionText");
+const answerForm = document.getElementById("answerForm");
+const answerInput = document.getElementById("answerInput");
+const retryNotice = document.getElementById("retryNotice");
+const inlineTimer = document.getElementById("inlineTimer");
+const timerDisplay = document.getElementById("timerDisplay");
+const submitBtn = document.getElementById("submitBtn");
+const resolvedStack = document.getElementById("resolvedStack");
+const rarityLine = document.getElementById("rarityLine");
+const pointsReducedLine = document.getElementById("pointsReducedLine");
+const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+const typingPanel = document.getElementById("typingPanel");
+const summaryPanel = document.getElementById("summaryPanel");
+const finalSummaryLine = document.getElementById("finalSummaryLine");
+const summaryList = document.getElementById("summaryList");
+const restartBtn = document.getElementById("restartBtn");
+
+function formatPoints(val) {
+  return Number.isInteger(val) ? String(val) : val.toFixed(1).replace(/\.0$/, "");
+}
+
+function stopTimer() {
+  if (timerId !== null) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+}
+
+function renderTimer() {
+  timerDisplay.textContent = `${timeLeft}s`;
+  inlineTimer.classList.toggle("urgent", timeLeft <= 4);
+}
+
+function renderChances() {
+  chancesText.textContent = `${chancesLeft} / ${MAX_CHANCES}`;
+  const dots = chancesDots.querySelectorAll(".dot");
+  dots.forEach((dot, idx) => {
+    dot.classList.toggle("used", idx >= chancesLeft);
+  });
+}
+
+function renderHud() {
+  pointsDisplay.textContent = formatPoints(points);
+  qNumberDisplay.textContent = `${Math.min(currentQuestionIndex + 1, QUESTIONS.length)} / ${QUESTIONS.length}`;
+}
+
+function showRetryNotice(msg) {
+  retryNotice.textContent = msg;
+  retryNotice.style.display = "block";
+}
+
+function hideRetryNotice() {
+  retryNotice.textContent = "";
+  retryNotice.style.display = "none";
+}
+
+function startTimer() {
+  stopTimer();
+  renderTimer();
+  timerId = setInterval(() => {
+    if (questionResolved) {
+      stopTimer();
+      return;
+    }
+    timeLeft -= 1;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      renderTimer();
+      resolveQuestion(null, "No answer");
+      return;
+    }
+    renderTimer();
+  }, 1000);
+}
+
+function loadQuestion(index) {
+  stopTimer();
+  currentQuestionIndex = index;
+  const q = QUESTIONS[currentQuestionIndex];
+
+  questionResolved = false;
+  chancesLeft = MAX_CHANCES;
+  timeLeft = SECONDS_PER_QUESTION;
+
+  renderHud();
+  renderChances();
+  questionText.textContent = q.question;
+  answerInput.value = "";
+  answerInput.disabled = false;
+  submitBtn.style.display = "block";
+  submitBtn.disabled = false;
+  resolvedStack.style.display = "none";
+  nextQuestionBtn.textContent =
+    currentQuestionIndex === QUESTIONS.length - 1 ? "View Summary" : "Next Question";
+  hideRetryNotice();
+
+  startTimer();
+  answerInput.focus();
+}
+
+function matchAnswer(questionObj, rawInput) {
+  if (questionObj.matchMode === "firstWord") {
+    const token = firstWord(rawInput);
+    if (!token) return null;
+    return questionObj.lookup[token] || null;
+  }
+  const norm = normalizeText(rawInput);
+  if (!norm) return null;
+  return questionObj.lookup[norm] || null;
+}
+
+function resolveQuestion(matchedEntry, statusLabel) {
+  if (questionResolved) return;
+  questionResolved = true;
+  stopTimer();
+  hideRetryNotice();
+
+  answerInput.disabled = true;
+  submitBtn.disabled = true;
+  submitBtn.style.display = "none";
+
+  const q = QUESTIONS[currentQuestionIndex];
+  let actualDrop = 0;
+
+  if (matchedEntry) {
+    const beforePoints = points;
+    points = Math.max(MIN_POINTS, Number((points - matchedEntry.points).toFixed(2)));
+    actualDrop = Number((beforePoints - points).toFixed(2));
+
+    rarityLine.classList.remove("none");
+    rarityLine.textContent = matchedEntry.rarity;
+    pointsReducedLine.textContent = `${formatPoints(actualDrop)} points reduced`;
+
+    results.push({
+      question: q.question,
+      status: "Matched",
+      answerLabel: matchedEntry.label,
+      rarity: matchedEntry.rarity,
+      drop: actualDrop
+    });
+  } else {
+    rarityLine.classList.add("none");
+    rarityLine.textContent = statusLabel || "No answer";
+    pointsReducedLine.textContent = `0 points reduced`;
+
+    results.push({
+      question: q.question,
+      status: statusLabel || "No answer",
+      answerLabel: "No answer",
+      rarity: "None",
+      drop: 0
+    });
+  }
+
+  renderHud();
+  resolvedStack.style.display = "flex";
+}
+
+function showSummary() {
+  stopTimer();
+  typingPanel.style.display = "none";
+  summaryPanel.style.display = "block";
+  pointsDisplay.textContent = formatPoints(points);
+  qNumberDisplay.textContent = `${QUESTIONS.length} / ${QUESTIONS.length}`;
+
+  const totalReduced = Number((START_POINTS - points).toFixed(2));
+  finalSummaryLine.textContent = `Final Score: ${formatPoints(points)} points (started at ${START_POINTS}, reduced by ${formatPoints(totalReduced)}).`;
+
+  summaryList.innerHTML = "";
+  results.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "summary-item";
+
+    const left = document.createElement("div");
+    const qTitle = document.createElement("div");
+    qTitle.style.fontWeight = "700";
+    qTitle.textContent = item.question;
+
+    const sub = document.createElement("div");
+    sub.className = "summary-meta";
+    sub.textContent =
+      item.status === "Matched"
+        ? `Answer: ${item.answerLabel} · Rarity: ${item.rarity}`
+        : "No answer";
+
+    left.appendChild(qTitle);
+    left.appendChild(sub);
+
+    const right = document.createElement("div");
+    right.style.fontWeight = "700";
+    right.style.whiteSpace = "nowrap";
+    right.style.color = item.drop > 0 ? "var(--good)" : "var(--warn)";
+    right.textContent = item.drop > 0 ? `-${formatPoints(item.drop)} pts` : "0 pts";
+
+    row.appendChild(left);
+    row.appendChild(right);
+    summaryList.appendChild(row);
+  });
+}
+
+function restartGame() {
+  points = START_POINTS;
+  results = [];
+  summaryPanel.style.display = "none";
+  typingPanel.style.display = "block";
+  loadQuestion(0);
+}
+
+answerForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (questionResolved) return;
+
+  const q = QUESTIONS[currentQuestionIndex];
+  const matched = matchAnswer(q, answerInput.value);
+
+  if (matched) {
+    resolveQuestion(matched, "Matched");
+    return;
+  }
+
+  chancesLeft -= 1;
+  timeLeft += INVALID_BONUS_SECONDS;
+  renderChances();
+  renderTimer();
+
+  if (chancesLeft <= 0) {
+    resolveQuestion(null, "No answer");
+    return;
+  }
+
+  showRetryNotice(`Invalid answer, try again (+${INVALID_BONUS_SECONDS}s)`);
+  answerInput.value = "";
+  answerInput.focus();
+});
+
+nextQuestionBtn.addEventListener("click", () => {
+  if (currentQuestionIndex + 1 < QUESTIONS.length) {
+    loadQuestion(currentQuestionIndex + 1);
+  } else {
+    showSummary();
+  }
+});
+
+restartBtn.addEventListener("click", restartGame);
+
+restartGame();
+</script>
+</body>
+</html>
